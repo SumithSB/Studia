@@ -11,7 +11,9 @@ services:
       - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
       - DATABASE_URL=${DATABASE_URL:-}
     volumes:
-      - studia_data:/app/backend/data
+      # research.py writes research_cache.json under backend/sessions.
+      # backend/data is unused; mounting it left the cache on the container filesystem.
+      - studia_data:/app/backend/sessions
     restart: unless-stopped
 
   # Optional Postgres. The backend does not start without DATABASE_URL pointing here

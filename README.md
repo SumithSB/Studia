@@ -133,6 +133,8 @@ docker compose up --build
 
 Open **http://127.0.0.1:8000**. The backend in the container uses `OLLAMA_BASE_URL=http://host.docker.internal:11434` by default so it can reach Ollama on the host (Mac/Windows). On Linux, set `OLLAMA_BASE_URL=http://host.docker.internal:11434` or use your host’s IP.
 
+The `studia_data` volume is mounted at `backend/sessions`, where `research_cache.json` is written, so company research survives a container recreate. Profiles and chat history stay in PostgreSQL.
+
 The process exits on import unless `DATABASE_URL` is a `postgresql://` URL. Compose forwards that variable into the backend container and leaves it empty when it is unset. For the optional Postgres service (`docker compose --profile postgres up`), set `DATABASE_URL=postgresql://studia:studia@postgres:5432/studia` (user, password, and database name are the `postgres` service in `docker-compose.yml`).
 
 ## API reference
