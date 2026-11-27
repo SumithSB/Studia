@@ -27,8 +27,12 @@ def _save_cache(cache: dict) -> None:
         json.dump(cache, f, indent=2)
 
 
-def _search(query: str, max_results: int = 5) -> list[dict]:
-    """Search via ddgs."""
+def _search(query: str, max_results: int = 5) -> list[str]:
+    """Search DuckDuckGo and return text snippets.
+
+    Each hit contributes its body, or its title when the body is empty.
+    A failed lookup returns an empty list.
+    """
     try:
         from ddgs import DDGS
         results = list(DDGS().text(query, max_results=max_results))
