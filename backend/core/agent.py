@@ -1,6 +1,8 @@
 """Agent loop with tool calling for Studia."""
 
 import json
+from collections.abc import Iterator
+
 import requests
 
 from config import OLLAMA_BASE_URL, OLLAMA_MODEL, OLLAMA_TIMEOUT, MAX_AGENT_TURNS
@@ -21,8 +23,15 @@ def _call_ollama(messages: list[dict], stream: bool = False, setup_mode: bool = 
     return requests.post(url, json=payload, stream=stream, timeout=OLLAMA_TIMEOUT)
 
 
-def agent_stream(messages: list[dict], session_id: str, setup_mode: bool = False):
-    """Run agent loop with tool calls. Yields (token, done, tool_call_info). setup_mode: use tools that include create_profile."""
+def agent_stream(
+    messages: list[dict], session_id: str, setup_mode: bool = False
+) -> Iterator[tuple[str | None, bool, dict | None]]:
+    """Run agent loop with tool calls. Yields ``(token, done, tool_call_info)``.
+
+    ``token`` is ``None`` while ``tool_call_info`` reports a tool invocation.
+    A finished reply yields text chunks, then ``("", True, None)``.
+    ``setup_mode`` includes the ``create_profile`` tool.
+    """
     turn = 0
     current_messages = list(messages)
 

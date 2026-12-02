@@ -1,5 +1,7 @@
 """Session state and history with context window management. Persisted via DB repository."""
 
+from collections.abc import Callable
+
 from config import LOG_SESSIONS, MAX_HISTORY_EXCHANGES
 from db import get_session as _db_get, save_session as _db_save
 
@@ -73,7 +75,7 @@ _RECENT_TAIL = 10
 
 def get_messages_for_llm(
     session_id: str,
-    summarise_fn=None,
+    summarise_fn: Callable[[list[dict]], str] | None = None,
 ) -> list[dict]:
     """Get message list for LLM, applying context window management.
 

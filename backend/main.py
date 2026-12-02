@@ -2,6 +2,7 @@
 
 import json
 import logging
+from collections.abc import Iterator
 from pathlib import Path
 
 import requests
@@ -50,7 +51,9 @@ def _sse_event(data: dict) -> str:
     return f"data: {json.dumps(data)}\n\n"
 
 
-def _stream_response(messages: list[dict], session_id: str, setup_mode: bool = False):
+def _stream_response(
+    messages: list[dict], session_id: str, setup_mode: bool = False
+) -> Iterator[tuple[str | None, bool, dict | None]]:
     """Unified stream: yields (token, done, tool_info). setup_mode: no profile yet, use setup tools."""
     if AGENT_MODE:
         yield from agent.agent_stream(messages, session_id, setup_mode=setup_mode)
@@ -138,7 +141,9 @@ def set_default_profile_endpoint(profile_id: str = Form(...)):
     return {"ok": True}
 
 
-def _chat_stream(message: str, session_id: str, profile_id: str, target_role: str | None, setup_mode: bool):
+def _chat_stream(
+    message: str, session_id: str, profile_id: str, target_role: str | None, setup_mode: bool
+) -> Iterator[str]:
     """Inner generator for chat SSE. Caller must have already ensured session and added user message."""
     session.add_exchange(session_id, "user", message)
     if setup_mode:

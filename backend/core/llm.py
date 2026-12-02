@@ -3,6 +3,8 @@
 import json
 import logging
 import re
+from collections.abc import Iterator
+
 import requests
 
 from config import OLLAMA_BASE_URL, OLLAMA_MODEL, OLLAMA_TIMEOUT
@@ -21,8 +23,13 @@ def strip_think_tags(text: str) -> str:
     return out.strip()
 
 
-def stream_completion(messages: list[dict]):
-    """Stream LLM tokens from Ollama. Yields (token, done, topic_detected)."""
+def stream_completion(messages: list[dict]) -> Iterator[tuple[str, bool, None]]:
+    """Stream LLM tokens from Ollama.
+
+    Yields ``(token, done, topic_detected)``. ``topic_detected`` is always
+    ``None``. The tuple shape matches ``agent_stream`` so both generators feed
+    the same SSE loop. Topic scores are updated by the agent tools.
+    """
     url = f"{OLLAMA_BASE_URL}/api/chat"
     payload = {"model": OLLAMA_MODEL, "messages": messages, "stream": True}
 
